@@ -1,0 +1,36 @@
+JCVI offline ontology snapshots
+
+These are separate, unmodified files. Their licenses apply independently
+of the TAFFISH packaging license. No endorsement is implied. The data are
+provided without warranties. See each license, including its disclaimer.
+
+Gene Ontology Consortium, Gene Ontology (GO)
+File   go-basic.obo, 32,227,785 bytes
+SHA256 b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc
+Source https://release.geneontology.org/2026-08-05/ontology/go-basic.obo
+Archive 2026-08-05, https://doi.org/10.5281/zenodo.21844811
+OBO data-version releases/2026-07-26
+License CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode
+Copyright and credit belong to the Gene Ontology Consortium and contributors.
+Policy https://geneontology.org/docs/go-citation-policy/
+Cite the archive date and DOI with results. For publications, cite
+Ashburner et al. (2000), https://doi.org/10.1038/75556 and the
+Gene Ontology Consortium, https://doi.org/10.1093/nar/gkaf1292.
+
+The Sequence Ontology project and contributors, Sequence Ontology (SO)
+File   so.obo, 1,058,091 bytes
+SHA256 22a8f3ec2b49125dbb6cee8456f0bca86dd8c98f433165ffa4b554da4f155204
+Source https://raw.githubusercontent.com/The-Sequence-Ontology/SO-Ontologies/4340c143bac3578bba0c013d02e8c5f0e51ad14a/Ontology_Files/so.obo
+OBO data-version 2026-08-07
+Copyright and credit belong to the Sequence Ontology project and contributors.
+Cite Eilbeck et al. (2005), https://doi.org/10.1186/gb-2005-6-5-r44.
+The repository LICENSE states CC BY 4.0. Its README states CC BY-SA 4.0.
+Both notices are retained here. TAFFISH does not relicense these data.
+https://github.com/The-Sequence-Ontology/SO-Ontologies/blob/4340c143bac3578bba0c013d02e8c5f0e51ad14a/LICENSE
+https://github.com/The-Sequence-Ontology/SO-Ontologies/blob/4340c143bac3578bba0c013d02e8c5f0e51ad14a/README.md#license
+https://creativecommons.org/licenses/by/4.0/legalcode
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Only the packaged copies carry these checksums. A work-directory file of
+the same name overrides its own copy. Record the actual files, versions,
+origins, licenses and SHA256 values alongside your results.

@@ -1,14 +1,17 @@
 FROM python:3.12-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254 AS builder
 
-ARG JCVI_VERSION=1.6.9
-ARG JCVI_COMMIT=687c5d3e62f9a60f040cf4a80b08d60dee5be6fd
-ARG JCVI_SDIST_URL=https://files.pythonhosted.org/packages/a8/3f/7291ed80558c17a80170f374a80ab9e66d5a9fac10875c077966b6613b06/jcvi-1.6.9.tar.gz
-ARG JCVI_SDIST_SHA256=9f84f18b5379a5e13131dad0e0fafd80706c44c3bc26af6279a7bb1ab47cd769
-ARG JCVI_CITATION_URL=https://raw.githubusercontent.com/tanghaibao/jcvi/v1.6.9/CITATION.cff
-ARG JCVI_CITATION_SHA256=ebfa01be89f9f097d0ec5f171b824742a21da7ce5bb567eef678320647195cb2
+ARG JCVI_VERSION=1.6.10
+ARG JCVI_COMMIT=e6499ad349735d3ed600f4e35d600ef30dbea9e0
+ARG JCVI_SDIST_URL=https://files.pythonhosted.org/packages/7a/37/60d0d95f90b02876bdf81260603cc7d1f88928eef5e63c296b6b691c3fcf/jcvi-1.6.10.tar.gz
+ARG JCVI_SDIST_SHA256=52e68264a823c171d81da56fa11d47e0b0fbdbc4061665c4d13f87b600fc8e3c
+ARG JCVI_CITATION_URL=https://raw.githubusercontent.com/tanghaibao/jcvi/v1.6.10/CITATION.cff
+ARG JCVI_CITATION_SHA256=7ff1e34cc92b86ba4e941203969900db962f252cb32e338a40a51f75c3071568
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+# Allow slow wheel reads. Retry transport failures against the same sources.
+# On a digest mismatch, verify the tagged release before changing any pin.
+ENV PIP_DEFAULT_TIMEOUT=120
 ENV PYTHONNOUSERSITE=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -45,7 +48,7 @@ RUN --mount=type=cache,target=/root/.cache/pip set -eux; \
     tar -xzf jcvi.tar.gz -C /tmp/jcvi-src --strip-components=1; \
     python -m venv --copies /opt/jcvi/venv; \
     /opt/jcvi/venv/bin/python -m pip install --root-user-action=ignore --report /tmp/jcvi-install-report.json ./jcvi.tar.gz; \
-    /opt/jcvi/venv/bin/python -c 'import importlib.metadata as md; assert md.version("jcvi") == "1.6.9"'; \
+    /opt/jcvi/venv/bin/python -c 'import importlib.metadata as md; assert md.version("jcvi") == "1.6.10"'; \
     mkdir -p \
         /opt/jcvi/share/doc/jcvi \
         /opt/jcvi/share/licenses/jcvi \
@@ -170,6 +173,22 @@ RUN set -eux; \
     done; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
 
+# Immutable, unmodified official data. Recheck the archive, headers, notices
+# and hashes together before a deliberate update. Never fall back to "latest".
+COPY docker/ONTOLOGY.txt /opt/jcvi/share/ontology/NOTICE.txt
+RUN set -eux; \
+    cd /opt/jcvi/share/ontology; \
+    curl --proto '=https' --retry 5 --retry-delay 2 --retry-all-errors -fsSL \
+        https://release.geneontology.org/2026-08-05/ontology/go-basic.obo -o go-basic.obo; \
+    curl --proto '=https' --retry 5 --retry-delay 2 --retry-all-errors -fsSL \
+        https://raw.githubusercontent.com/The-Sequence-Ontology/SO-Ontologies/4340c143bac3578bba0c013d02e8c5f0e51ad14a/Ontology_Files/so.obo -o so.obo; \
+    printf '%s  %s\n' \
+        b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc go-basic.obo \
+        22a8f3ec2b49125dbb6cee8456f0bca86dd8c98f433165ffa4b554da4f155204 so.obo > SHA256SUMS; \
+    sha256sum -c SHA256SUMS; \
+    chmod 0444 NOTICE.txt SHA256SUMS go-basic.obo so.obo; \
+    chmod 0555 /opt/jcvi/share/ontology
+
 COPY --from=builder /opt/jcvi /opt/jcvi
 COPY --chmod=0755 docker/jcvi-resources.py /usr/local/bin/jcvi-resources
 COPY --chmod=0644 src/resource_validation.py /opt/jcvi/share/resource_validation.py
@@ -177,7 +196,7 @@ COPY docker/apply-ontology-guard.py /opt/jcvi/share/doc/jcvi/apply-ontology-guar
 
 RUN set -eux; \
     python /opt/jcvi/share/doc/jcvi/apply-ontology-guard.py; \
-    printf 'ontology_implicit_download=false\nontology_guard=apply-ontology-guard.py\n' >> /opt/jcvi/share/doc/jcvi/source.txt; \
+    printf 'ontology_implicit_download=false\nontology_guard=apply-ontology-guard.py\nontology_fallback=/opt/jcvi/share/ontology/NOTICE.txt\n' >> /opt/jcvi/share/doc/jcvi/source.txt; \
     dpkg-query -W -f='${binary:Package}\t${Version}\n' | sort > /opt/jcvi/share/doc/jcvi/system-packages.tsv; \
     # Check exit status and output independently; no drawing or full SAM here. \
     /opt/jcvi/share/testdata/jcvi-smoke.sh buildtime; \
@@ -193,4 +212,4 @@ WORKDIR /work
 # This does not change the process UID, grant permissions or supply credentials.
 ENV LOGNAME=taffish USER=taffish
 ENV TAFFISH_ENV=TAFFISH
-ENV TAFFISH_NAME=jcvi TAFFISH_VERSION=1.6.9 TAFFISH_RELEASE=1
+ENV TAFFISH_NAME=jcvi TAFFISH_VERSION=1.6.10 TAFFISH_RELEASE=1

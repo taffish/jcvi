@@ -59,14 +59,22 @@ for kind,data in fixtures.items():
     run(*bad,ok=False); assert not Path('store/local-bad-'+kind).exists()
     assert not list(Path('store').glob('*.lock'))
 
-from jcvi.formats.obo import GODag_from_SO,validate_term
+from jcvi.formats.obo import GODag_from_GO, GODag_from_SO, validate_term
+for load, name, key in ((GODag_from_GO, 'go-basic.obo', 'GO:0008150'),
+                        (GODag_from_SO, 'so.obo', 'SO:0000704')):
+    dag, filename = load()
+    assert filename == '/opt/jcvi/share/ontology/' + name and key in dag
+    assert not Path(name).exists()
+    del dag
+Path('so.obo').write_bytes(b'')
 try:
     GODag_from_SO()
-except FileNotFoundError as error:
-    assert 'Implicit ontology downloading is disabled' in str(error)
+except ValueError as error:
+    assert 'so.obo' in str(error)
 else:
-    raise AssertionError('missing local ontology must fail closed before network')
-shutil.copyfile('store/local-obo/resource.data','so.obo')
-dag,filename=GODag_from_SO()
-assert validate_term('gene',dag)=='gene' and filename=='so.obo'
+    raise AssertionError('unusable override must not select the bundled ontology')
+assert Path('so.obo').read_bytes() == b''
+shutil.copyfile('store/local-obo/resource.data', 'so.obo')
+dag, filename = GODag_from_SO()
+assert validate_term('gene', dag) == 'gene' and filename == 'so.obo' and len(dag) == 1
 print('jcvi-resource-atomic-idempotent-identity-inventory-offline-ontology-ok')

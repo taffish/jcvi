@@ -15,7 +15,7 @@ def run(*args, expected=(0,)):
     return p.stdout+p.stderr
 
 def identity():
-    assert run('jcvi','--version').strip()=='jcvi 1.6.9'
+    assert run('jcvi','--version').strip()=='jcvi 1.6.10'
     assert 'Run jcvi modules' in run('jcvi','--help')
     import importlib.metadata as md
     import genomepy, mysql.connector, pyBigWig, pybedtools, pysam
@@ -29,9 +29,27 @@ def identity():
             if r.marker and not r.marker.evaluate({'extra':''}): continue
             assert canonicalize_name(r.name) in installed,(d.name,str(r),'missing')
             assert installed[canonicalize_name(r.name)] in r.specifier,(d.name,str(r),'mismatch')
-    assert md.version('jcvi')==jcvi.__version__=='1.6.9'
+    assert md.version('jcvi')==jcvi.__version__=='1.6.10'
+
+def blast_rows():
+    """Use only synthetic tabular records and exercise the installed extension."""
+    from math import isclose
+    from jcvi.formats import blast, cblast, pyblast
+    assert blast.BlastLine is cblast.BlastLine
+    query, subject = 'q' * 600, 's' * 128
+    for parser in (cblast.BlastLine, pyblast.BlastLine):
+        for q, s, strand in [((1, 9), (21, 29), '+'), ((9, 1), (21, 29), '-'),
+                             ((1, 9), (29, 21), '-'), ((9, 1), (29, 21), '+')]:
+            fields = [query, subject, 100, 9, 0, 0, *q, *s, 1e-9, 1234.5]
+            hit = parser('\t'.join(map(str, fields)))
+            assert (hit.query, hit.subject, hit.orientation) == (query, subject, strand)
+            assert hit.bedline.split('\t')[-1] == strand
+            assert hit.swapped.query == subject and hit.swapped.orientation == strand
+            again = parser(str(hit))
+            assert again.orientation == strand and isclose(again.score, 1234.5)
 
 def modules():
+    blast_rows()
     for name,marker in [('formats.fasta','Remove irregular chars in FASTA seqs'),
         ('formats.bed','Summarize the lengths of the intervals'),
         ('compara.synteny','Get anchor list using single-linkage algorithm')]:
