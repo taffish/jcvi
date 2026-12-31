@@ -4,7 +4,7 @@ JCVI compares genomes, identifies syntenic regions and draws comparative genome 
 
 > If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-**TAFFISH Tool** · `jcvi` · `1.6.10-r1` · [Upstream](https://github.com/tanghaibao/jcvi) · [TAFFISH Hub](https://taffish.github.io/en/browse/)
+**TAFFISH Tool** · `jcvi` · `1.6.10-r1` · [Upstream](https://github.com/tanghaibao/jcvi) · [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.10-r1/)
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
@@ -27,7 +27,7 @@ New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/m
 
 Container platforms: `linux/amd64`, `linux/arm64`.
 
-Once indexed, install this release with the following commands.
+Install this release with the following commands.
 
 ```sh
 taf update
@@ -279,7 +279,7 @@ IDs and descriptions before compressing the result separately.
 ### Installation and Usage
 
 Install TAFFISH and a working Docker, Podman or native Linux Apptainer backend.
-Once indexed, install this release from TAFFISH Hub.
+Install this release from TAFFISH Hub.
 
 ```sh
 taf install jcvi 1.6.10-r1
@@ -362,7 +362,7 @@ intended local/site sharing; do not put tokens in URLs, manifests or shell histo
 taf-jcvi-v1.6.10-r1 --help
 ```
 
-Once indexed, find this release on [TAFFISH Hub](https://taffish.github.io/en/browse/) for the original help and, where available, structured guides, parameters and command previews.
+See this release on [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.10-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
 ## Inputs and Outputs
 
