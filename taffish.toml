@@ -1,7 +1,7 @@
 [package]
 name = "jcvi"
 kind = "tool"
-version = "1.6.10"
+version = "1.6.12"
 release = 1
 license = "Apache-2.0"
 main = "src/main.taf"
@@ -17,7 +17,7 @@ pipe = true
 command_mode = true
 
 [container]
-image = "ghcr.io/taffish/jcvi:1.6.10-r1"
+image = "ghcr.io/taffish/jcvi:1.6.12-r1"
 dockerfile = "docker/Dockerfile"
 build_platforms = "linux/amd64,linux/arm64"
 
@@ -25,7 +25,7 @@ build_platforms = "linux/amd64,linux/arm64"
 domain = "bio"
 categories = ["comparative-genomics", "genome-assembly", "genome-annotation", "synteny", "bioinformatics-utilities"]
 keywords = ["JCVI", "MCscan", "ALLMAPS", "synteny", "comparative genomics", "genome assembly", "genome annotation", "FASTA", "BED", "GFF", "genomics graphics"]
-description = "JCVI 1.6.10 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics."
+description = "JCVI 1.6.12 Python toolkit for genome assembly, annotation, comparative genomics, file-format manipulation, synteny analysis, and genomics graphics."
 
 [upstream]
 name = "JCVI"
@@ -33,9 +33,9 @@ type = "github"
 repo = "tanghaibao/jcvi"
 homepage = "https://github.com/tanghaibao/jcvi"
 manual = "https://github.com/tanghaibao/jcvi/wiki"
-release_url = "https://github.com/tanghaibao/jcvi/tree/v1.6.10"
-downloads = "https://files.pythonhosted.org/packages/7a/37/60d0d95f90b02876bdf81260603cc7d1f88928eef5e63c296b6b691c3fcf/jcvi-1.6.10.tar.gz"
-version = "1.6.10"
+release_url = "https://github.com/tanghaibao/jcvi/tree/v1.6.12"
+downloads = "https://files.pythonhosted.org/packages/7e/63/61cdb0eceb7290ef870b57f8b6bfb763832f7920f0e934d53417bb8feb5d/jcvi-1.6.12.tar.gz"
+version = "1.6.12"
 license = "BSD-2-Clause"
 citation = "Tang et al. 2024, JCVI: A versatile toolkit for comparative genomics analysis"
 doi = "10.1002/imt2.211"

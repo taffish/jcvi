@@ -15,7 +15,7 @@ def run(*args, expected=(0,)):
     return p.stdout+p.stderr
 
 def identity():
-    assert run('jcvi','--version').strip()=='jcvi 1.6.10'
+    assert run('jcvi','--version').strip()=='jcvi 1.6.12'
     assert 'Run jcvi modules' in run('jcvi','--help')
     import importlib.metadata as md
     import genomepy, mysql.connector, pyBigWig, pybedtools, pysam
@@ -29,7 +29,7 @@ def identity():
             if r.marker and not r.marker.evaluate({'extra':''}): continue
             assert canonicalize_name(r.name) in installed,(d.name,str(r),'missing')
             assert installed[canonicalize_name(r.name)] in r.specifier,(d.name,str(r),'mismatch')
-    assert md.version('jcvi')==jcvi.__version__=='1.6.10'
+    assert md.version('jcvi')==jcvi.__version__=='1.6.12'
 
 def blast_rows():
     """Use only synthetic tabular records and exercise the installed extension."""

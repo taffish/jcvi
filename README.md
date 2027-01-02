@@ -4,22 +4,22 @@ JCVI compares genomes, identifies syntenic regions and draws comparative genome 
 
 > If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-**TAFFISH Tool** · `jcvi` · `1.6.10-r1` · [Upstream](https://github.com/tanghaibao/jcvi) · [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.10-r1/)
+**TAFFISH Tool** · `jcvi` · `1.6.12-r1` · [Upstream](https://github.com/tanghaibao/jcvi) · [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.12-r1/)
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## What's Included
 
-JCVI 1.6.10 runs on Python 3.12. After `taf-jcvi`, choose `jcvi` followed by a module and action, `python` for scripts that use the JCVI API, or `jcvi-resources` to install and verify individual resources.
+JCVI 1.6.12 runs on Python 3.12. After `taf-jcvi`, choose `jcvi` followed by a module and action, `python` for scripts that use the JCVI API, or `jcvi-resources` to install and verify individual resources.
 
 - **Sequences and annotations.** `formats.fasta`, `formats.bed` and `formats.gff` work with local sequence and annotation files. The image also includes BEDTools, EMBOSS, SAMtools, bgzip and tabix.
 - **Genome comparison.** `compara.catalog` and `compara.synteny` identify orthologs and syntenic blocks. The image includes BLAST+ and LAST, the default MCscan aligner. It omits DIAMOND.
 - **Graphics and images.** `graphics.synteny` draws static maps. `graphics.grabseeds` runs on the CPU. Its default Canny filter needs no model. Optional SAM segmentation requires a separate ViT-H checkpoint. Avoid `--watershed` with either filter.
 - **Data.** GO and SO snapshots are available offline. Local `go-basic.obo` and `so.obo` files take priority. The resource helper downloads the yeast FASTA, GFF3 or SAM checkpoint only on request.
 
-Some menu entries cannot run as shipped. Seven modules lack Python dependencies, including `formats.vcf`, which needs `pyliftover`. Six actions, including `apps.base mergecsv`, lack handlers. `apps.phylo` prompts for the path to Gblocks, which the image omits.
+Some menu entries cannot run as shipped. Seven modules fail to load, including `formats.vcf`, which needs `pyliftover`. Eight actions in other modules need extra Python packages even for help. Six actions, including `apps.base mergecsv`, lack handlers. `apps.phylo` prompts for the path to Gblocks, which the image omits.
 
-**Work on copies in a fresh directory.** JCVI can reorder inputs, overwrite files or delete existing links. Use new output paths and check the results even after exit code 0.
+**Work on copies in a fresh directory.** JCVI can empty or replace an input and still exit 0. It can also reorder inputs or delete existing links. Use distinct new output paths and check the results. In `projects.pineapple`, even `agp --help` can overwrite files.
 
 ## Installation
 
@@ -31,7 +31,7 @@ Install this release with the following commands.
 
 ```sh
 taf update
-taf install jcvi 1.6.10-r1
+taf install jcvi 1.6.12-r1
 ```
 
 ## Data and Databases
@@ -231,11 +231,11 @@ Gzip is decoded during staging with ongoing free-space checks. Allow room for bo
 compressed and decoded data; permissions/disk exhaustion fail without replacing old data.
 
 The JCVI default GO/SO lookup is separate from the resource installer.
-This package replaces upstream's implicit URL download with a read-only
-lookup under `/opt/jcvi/share/ontology`. The previous packaged version
-rejected missing working files. Either a working file or the packaged
-copy is passed to the upstream parser. No automatic download or copy
-into the working directory occurs.
+As in TAFFISH 1.6.10-r1, JCVI reads each missing working file from the
+read-only snapshots under `/opt/jcvi/share/ontology`. A local override
+takes priority for that file. If it fails to load, move it aside to
+restore the packaged default. JCVI passes the selected file to the
+upstream parser without downloading or copying it into the working directory.
 
 #### Manual bind fallback
 
@@ -261,18 +261,18 @@ elsewhere. JCVI can create indexes beside the input. **Choose a new file for
 As a precaution, avoid links or other names for the same file.
 
 ```sh
-taf-jcvi-v1.6.10-r1 jcvi formats.fasta ids assembly.fa -o ids.txt
+taf-jcvi-v1.6.12-r1 jcvi formats.fasta ids assembly.fa -o ids.txt
 ```
 
 Check the sequence identifiers in `ids.txt` against the original FASTA headers.
 If you overwrote the input, restore a copy from backup and rerun with a new
 output path.
 
-Use **plain text** for `formats.fasta ids`. With `--description` and
-two inputs, `--outfile ids.txt.gz` replaced an existing file with an empty
-gzip stream before exiting 1. Avoid `.bz2` output too. Source inspection
-shows the same binary write mode. A separate plain file worked. Check the
-IDs and descriptions before compressing the result separately.
+Use **plain text** for `formats.fasta ids`. With one or two inputs and
+`--description`, `--outfile ids.gz` replaced the text in an existing file
+with an empty gzip stream before a `TypeError` (exit 1). Avoid `.bz2` too.
+Source inspection shows the same binary write mode. Use a new plain file
+and check IDs and descriptions before compressing the result separately.
 
 ## Usage
 
@@ -282,12 +282,16 @@ Install TAFFISH and a working Docker, Podman or native Linux Apptainer backend.
 Install this release from TAFFISH Hub.
 
 ```sh
-taf install jcvi 1.6.10-r1
-taf-jcvi-v1.6.10-r1 --version
+taf update
+taf install jcvi 1.6.12-r1
+taf-jcvi-v1.6.12-r1 --version
 ```
 
 The examples below use the installed `taf-jcvi` default alias; use the versioned
 command when multiple releases coexist.
+
+For the `graphics.synteny` example, use one sequence per track.
+Check the [track layout and labels](#output-notes) before plotting.
 
 ```sh
 taf-jcvi -- --help
@@ -347,7 +351,7 @@ commands retain automatic executable mode.
 
 ### Phytozome / JGI access
 
-JCVI 1.6.10 uses the official JGI Data Portal REST API. Downloads require your
+JCVI 1.6.12 uses the official JGI Data Portal REST API. Downloads require your
 own authorized JGI session token and may be subject to organism-specific data-use
 conditions. The app does not supply, persist or log credentials, accept terms for
 you, or guarantee hosted-service availability. Inspect
@@ -359,10 +363,14 @@ intended local/site sharing; do not put tokens in URLs, manifests or shell histo
 ### TAFFISH help
 
 ```sh
-taf-jcvi-v1.6.10-r1 --help
+taf-jcvi-v1.6.12-r1 --help
 ```
 
-See this release on [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.10-r1/) for the original help and, where available, structured guides, parameters and command previews.
+The 124 lines of terminal help keep file loss warnings and recovery steps offline
+alongside Docker, Podman and Apptainer commands for running JCVI and using
+external data. Check [Output Notes](#output-notes) before choosing paths.
+
+See this release on [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.12-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
 ## Inputs and Outputs
 
@@ -378,6 +386,34 @@ See this release on [TAFFISH Hub](https://taffish.github.io/en/apps/jcvi/1.6.10-
 
 ### Output Notes
 
+**Changes in JCVI 1.6.12.** `compara.synteny layout` prints comma-separated
+query sequence names in the new order. A trailing `-` marks a flip.
+Supply the query and subject lists as arguments, each as one comma-separated
+word. The subject list sets the reference. To arrange the subject instead,
+swap both lists and the `--qbed` and `--sbed` paths. Omit the former
+`--cpus` option for this action. Check all names against their BED files.
+Inspect the order before using it in a plot. Sequences with no blocks
+go last. For self-comparisons, `mcscan` now chains both directions
+independently and reports the original block numbers with `--trackids`.
+
+**Use one sequence per track in `graphics.synteny`.** Give each track at least
+six comma-separated fields (x, y, rotation, horizontal alignment, vertical
+alignment and color). Edges use zero-based track numbers. Check the line
+in the diagnostic if a track or edge is invalid.
+
+With several sequence IDs on a track and no track label, the six-field
+example failed at `replace` on `None` and exited 1 without a PDF.
+Using one sequence per track restored the plot. Adding a ratio of 1
+in field 7 and a track label in field 8 also produced a PDF for the
+multi-sequence test. We did not verify that this plot represented every
+sequence correctly. Check the sequence IDs, positions and labels against
+the inputs.
+
+For `formats.gff format`, use `%2C`
+for a literal comma within a GFF3 value and commas between values.
+For a multi-value tag such as `Ontology_term`, commas in an
+`--add_attribute` table separate values. Check those fields after writing.
+
 Run in a new writable directory. Actions may create indexes beside inputs,
 reuse existing products or overwrite named outputs. Copy references from
 read-only storage into work when sidecar writes are needed. Avoid whitespace
@@ -388,7 +424,8 @@ writable temporary fallback; caches are not persistent reference data.
 **Protect files that JCVI can open before it finishes checking the inputs.**
 Keep backups outside the work directory and use separate, unused paths
 for inputs, outputs and side files. Check the exit status, diagnostics and
-contents before replacing any earlier result.
+contents before replacing any earlier result. If JCVI has overwritten an
+input, restore a copy from backup before retrying.
 
 - `compara.synteny mcscan` rejects `--ascii` with `--mergetandem`.
   With `--trackids -o blocks.txt`, that conflict emptied
@@ -402,17 +439,91 @@ contents before replacing any earlier result.
   input copies without cached files. A key missing from every mRNA
   produced a single `all` group. Use this only for ungrouped totals.
   Check the group column and report before relying on either.
+- `formats.fasta format --ids` writes an ID conversion table to a
+  literal path, even for `--ids stdout`. It can overwrite an old map.
+  **Keep the map separate from both FASTA files.** When the map named
+  the input directly or through a symlink, JCVI emptied the input and
+  the output FASTA and exited 0. Using one new path for both outputs
+  left only FASTA at exit 0, despite the message that JCVI wrote the
+  table. Check any file passed to `--switch` before running. A missing
+  file left a new, empty map and no output FASTA (exit 1). Use distinct
+  new paths and verify the map against the original and final IDs.
+- `formats.fasta fromtab` reads a two-column table. `formats.fasta uniq` reads FASTA.
+  **Use a new plain FASTA path as argument 2.** Repeating the first path emptied the
+  input at exit 0 in both tests. For `fromtab`, `stdout` streamed FASTA and `-` failed (exit 1).
+  With an existing `.gz` path as argument 2, `fromtab` replaced the text marker there
+  with an empty gzip stream before a `TypeError` (exit 1). Separate plain files preserved
+  the inputs. Check IDs, sequences and record counts before compressing the output.
+- `formats.fasta some` takes an input FASTA, a list of names and an
+  output FASTA, in that order. Reusing either of the first two paths
+  for the third emptied that input at exit 0. A new path preserved
+  both inputs and returned the requested record. Check IDs and counts.
+- `formats.fasta filter` can empty its input and exit 0 if `--outfile`
+  (`-o`) names that file. Write to a new path and verify the records
+  against the requested size cutoff. With an existing `.gz` path,
+  `--outfile` replaced its contents with an empty gzip stream before
+  a `TypeError` (exit 1). Use plain text and compress after checking.
+- `formats.fasta trim` with the same first and second paths left both
+  the input FASTA and its `.qual` file empty at exit 0. Use distinct
+  stems and reserve both quality file paths. Even with a fresh output,
+  the test with no initial quality file wrote `in.qual` beside `in.fa`
+  and `fresh.qual` beside `fresh.fa`. Check the warnings, record IDs
+  and number of quality values per sequence.
 - `formats.fasta summary --ids` opens a nonempty value as a literal
-  filename. Even `stdout` was overwritten. Choose a new name separate
-  from the input and report. An empty value disables the list.
-  Check for more than 50% Ns. Exactly 50% was excluded.
+  filename. Even `stdout` was overwritten. An empty value disables the list.
+  When `--ids` named the input, JCVI emptied it and exited 1 without
+  writing the report. When `--outfile` (`-o`) named the input instead,
+  the report replaced that input and JCVI exited 0.
+  **Use two distinct, unused paths for `--ids` and `--outfile`.** Avoid
+  aliases to each other or to any input. In a separate test, sharing one new path
+  mixed the ID list into the report at exit 0. The ID `r2` and a newline
+  replaced the first three characters of `Seqid`. The input stayed intact.
+  Rerun with separate files and check the report header, rows and totals.
+  Check that the ID list contains sequences with more than 50% Ns.
+  Exactly 50% was excluded. Use a plain report path. With an existing
+  `.gz` path, `--outfile` replaced its contents with an empty gzip stream
+  and raised `TypeError` (exit 1). JCVI had already written the `--ids`
+  list. Verify both files before compressing the report separately.
+- `formats.fasta extract` can exit 0 after replacing an existing
+  `--outfile` with an empty file when the query ID is missing.
+  With `--bed`, JCVI looks up FASTA IDs from column 4. When all IDs
+  were missing, the output was empty. One missing ID out of two left
+  just one record, also at exit 0. Correct the IDs and rerun to a fresh
+  path separate from all inputs. Check standard error, output IDs and
+  record counts against the request. Both records returned after correction.
 - `formats.base append` adds a column. **Keep the output separate
   from the input.** Pointing `--outfile` (`-o`) at the input emptied
   the file before JCVI read a row. Both the native command and wrapper
   exited 0 in silence. Avoid aliases, including links to the same file.
   With a file or `-` for supplied standard input, the default standard
-  output preserved the rows and added the expected column. Use a new
-  destination and check every row against a backup.
+  output preserved the rows and added the expected column. Using
+  `--outfile` with an existing `.gz` or `.bz2` path replaced its contents
+  with an empty gzip or bzip2 stream before a `TypeError` (exit 1).
+  Use a new plain file, check each row and the added column against
+  a backup, then compress separately.
+- `formats.agp format` opened the second path for writing before a
+  `TypeError` on a non-gap row without `--switchcomponent` (exit 1).
+  It emptied an existing output or, if both paths were the same, the
+  AGP input itself. For an intended ID change, use a valid mapping and
+  a new output path. Our test changed the component from `e1` to `e2`
+  and preserved the input. Check all component IDs. Avoid this action
+  for a simple copy.
+- `formats.agp build` normally writes FASTA to the third path. It overwrote
+  an existing file there, even the AGP input when paths 1 and 3 matched
+  (exit 0). **For FASTA, omit `--newagp`.** With `in.agp` and `--newagp`,
+  JCVI wrote `in.trimmed.agp` and created an empty file at the new FASTA
+  path despite logging a successful write (exit 0). Move any old
+  `in.trimmed.agp` aside first. Check the derived AGP. Fields 2–4 were
+  zero in our all-N test. The all-A control kept the original row.
+  Without the flag, a new third path separate from both inputs held
+  the expected FASTA. Check its identifiers and lengths.
+- `compara.synteny screen` writes filtered blocks to the second path.
+  With no blocks selected, it emptied an old output or the original
+  anchors file if both paths were the same. Both calls exited 0.
+  **A new output path protects the input.** The new file was still
+  empty with the same filters. Check the before and after counts in
+  the log and compare the output with the intended selection. When
+  the filters admitted the test block, the new file contained it.
 - `formats.bed sizes` can skip an existing `.sizes` file and exit 0.
   JCVI replaces the last suffix of the input path with `.sizes`.
   For `regions.bed`, the old `regions.sizes` stayed unchanged. With a
@@ -463,7 +574,7 @@ after an error and restore lost files from backup.
 **Keep input disconnected when asking for help.** In `apps.softlink`,
 `link` and `touch` printed help. With empty input, `cp --help` and
 `size --help` both exited 0 with neither output nor a diagnostic.
-The [1.6.10 source](https://github.com/tanghaibao/jcvi/blob/v1.6.10/src/jcvi/apps/softlink.py)
+The [1.6.12 source](https://github.com/tanghaibao/jcvi/blob/v1.6.12/src/jcvi/apps/softlink.py)
 shows that these two actions read standard input even with `--help`.
 An open stream can keep them waiting. The file operations below
 were checked in source only.
@@ -483,7 +594,7 @@ Back up originals and previous results outside the writable area.
 Check derived names, including names from lists and file contents.
 Keep configuration and work paths private and use fresh prefixes.
 If a shared tree is writable, avoid the affected action. The following
-risks come from the [1.6.10 source](https://github.com/tanghaibao/jcvi/tree/v1.6.10/src/jcvi).
+risks come from the [1.6.12 source](https://github.com/tanghaibao/jcvi/tree/v1.6.12/src/jcvi).
 We did not run these deletion paths. Recursive replacement removes
 a directory and its contents before later steps can fail.
 
@@ -548,7 +659,7 @@ a directory and its contents before later steps can fail.
 
 ## Technical Details
 
-Release: `v1.6.10-r1` · [Package manifest](taffish.toml) · Image: `ghcr.io/taffish/jcvi:1.6.10-r1`
+Release: `v1.6.12-r1` · [Package manifest](taffish.toml) · Image: `ghcr.io/taffish/jcvi:1.6.12-r1`
 
 <details>
 <summary>Package overview</summary>
@@ -558,10 +669,10 @@ Release: `v1.6.10-r1` · [Package manifest](taffish.toml) · Image: `ghcr.io/taf
 Package identity:
 
 - name / command / kind: `jcvi` / `taf-jcvi` / `tool`
-- version: `1.6.10-r1`; image: `ghcr.io/taffish/jcvi:1.6.10-r1`
+- version: `1.6.12-r1`; image: `ghcr.io/taffish/jcvi:1.6.12-r1`
 - packaging license: Apache-2.0; actual upstream LICENSE: BSD-2-Clause
-- upstream: [v1.6.10](https://github.com/tanghaibao/jcvi/tree/v1.6.10),
-  commit `e6499ad349735d3ed600f4e35d600ef30dbea9e0`
+- upstream: [v1.6.12](https://github.com/tanghaibao/jcvi/tree/v1.6.12),
+  commit `4379b481e62e70efbf8aa14853b247d5b79d0cef`
 
 </details>
 
@@ -569,12 +680,11 @@ Package identity:
 <summary>What This App Packages</summary>
 
 The complete JCVI Python distribution is compiled from the checksum-pinned
-1.6.10 PyPI source archive, including its Cython extensions. JCVI 1.6.10 updates its
-BLAST table parsers. Long identifiers survive conversion, and reversing both
-coordinate pairs gives the same relative direction as reversing neither.
-The Cython tabular writer prints bit scores with seven significant digits. For file
-iteration in Python, use `jcvi.formats.blast.Blast`. Upstream removed
-`jcvi.formats.cblast.Blast` in this release. The package preserves the upstream analysis algorithms. For GO/SO,
+1.6.12 PyPI source archive, including its Cython extensions. This version revises
+layout ordering, self-comparisons and GFF3 attributes. See [Output Notes](#output-notes)
+for changed inputs and outputs. In Python, use `jcvi.formats.blast.Blast`
+for file iteration. Upstream removed the old `jcvi.formats.cblast.Blast`
+iterator in 1.6.10. The package preserves the upstream analysis algorithms. For GO/SO,
 a packaging change in `load_GODag` selects a local file or the fixed read-only
 copy described in [Data and Databases](#data-and-databases).
 
@@ -674,8 +784,8 @@ authentication is outside the declared local workflows.
 <details>
 <summary>Testing</summary>
 
-Docker reports local image sizes of 2,387,579,610 bytes on amd64 and
-2,252,351,459 bytes on arm64. Each includes both ontology files (33,285,876
+Docker reports local image sizes of 2,387,584,631 bytes on amd64 and
+2,252,356,480 bytes on arm64. Each includes both ontology files (33,285,876
 bytes combined) and the CPU SAM runtime. The optional 2,564,550,879-byte
 model is external. The native Linux SIF comes from the tested amd64 image
 archive. Registry transfer sizes can differ.
@@ -739,9 +849,18 @@ combined plot represented all 11 observations in each group.
 | `--facet` | Reported four dropped rows and finished | 7 |
 
 Discard these plots. Check your data range, table, bins and counts against
-the input. For text counts, `--ascii` with four bins on the same files
-printed 2, 3, 3 and 3 per file on standard error and left the working files
-untouched. If separate plots suit your purpose, try one file at a time.
+the input. In two text checks, each input file contained the integers 0 to
+10 once each. Both calls printed counts to standard error and left the
+working files untouched. Each row below totals 11 per file.
+
+| Text options | Counts per file |
+| --- | --- |
+| `--bins 4 --ascii` with neither bound specified | 3, 2, 3, 3 |
+| `--bins 4 --ascii --vmin 0 --vmax 10` | 3, 3, 3, 2 |
+
+The bin widths differed even though the range looked the same. Record
+the bounds you used and check the PDF counts independently.
+If separate plots suit your purpose, try one file at a time.
 A linear plot of `numbers.txt` wrote `numbers.txt.pdf` even with
 `--format png`. Its counts totaled 11. For pre-counted data, `--quick`
 wrote `numbers.pdf`. Adding `--noprintstats` hid the summary statistics.
@@ -765,9 +884,37 @@ Before processing any images, `batchseeds` opens `<folder>-output.tsv`
 for writing and writes the header. This can truncate an existing summary
 even if processing fails. Back up previous results and use a new folder name.
 
+### When help runs the action
+
+**Never try `--help` for `projects.pineapple agp`, `check` or `breakpoints`
+in a real work directory.** These actions ignore the help request and
+start work. Consult the [1.6.12 source](https://github.com/tanghaibao/jcvi/blob/v1.6.12/src/jcvi/projects/pineapple.py#L374-L435).
+All three exited 1 in an empty directory. With the files present, `agp`
+ran and exited 0 even with `--help`.
+
+| Action | Files read in the working directory |
+| --- | --- |
+| `agp` | `assembly-order.txt`, then `SCAFFOLD-SPLIT.fasta` or its cached lengths |
+| `check` | `assembly-order.txt`, then `chimeric-scaffolds.txt` |
+| `breakpoints` | `chimeric-scaffolds.txt` |
+
+`agp` requires the FASTA even with cached lengths. It tries to rebuild
+`SCAFFOLD-SPLIT.fasta.sizes` when that file is missing, empty or older
+than the FASTA. This can truncate the file or overwrite a link target.
+A nonempty file at least as recent as the FASTA can supply stale lengths.
+One such file gave length 17 for a sequence of length 4.
+
+Keep backups outside the work area. Run only on copies in a new private
+directory. Leave out old length files and links. Moving the stale file
+aside restored length 4. Verify the lengths and printed coordinates
+against the FASTA. Restore any overwritten file or link target from backup.
+
 ### Action help and menus
 
-The following checks used JCVI 1.6.10 on Linux amd64 with Docker in a
+See [When help runs the action](#when-help-runs-the-action) before
+requesting help for `projects.pineapple`.
+
+The following checks used JCVI 1.6.12 on Linux amd64 with Docker in a
 fresh directory, with standard input closed. The table lists module and
 action names after `jcvi`. An entry in a menu alone tells you little about
 whether you can use it.
@@ -780,13 +927,33 @@ whether you can use it.
 | Import fails because an extra Python module is missing (7 modules) | `formats.html` and `utils.taxonomy` need `BeautifulSoup`. `formats.vcf` and `variation.impute` need `pyliftover`. `variation.str` and `projects.str` need `pyfasta`. `projects.misc` needs `sklearn`. |
 | Import asks for the Gblocks directory and fails at end of input | `apps.phylo` |
 
+**Eight more actions fail inside their handlers.** The parent module can
+load, but each action imports a missing package before handling `--help`
+and exits 1. Skip these actions in this image or verify the required
+packages in a separate environment. The table gives the first missing
+import for each action. The Graphviz executable `dot` cannot supply the
+Python package `pygraphviz`.
+
+| Action | Missing import |
+| --- | --- |
+| `assembly.kmer bin`, `assembly.kmer bincount`, `assembly.kmer count` | `bitarray` |
+| `compara.reconstruct adjgraph` | `pygraphviz` |
+| `formats.excel csv` | `xlrd` |
+| `formats.excel fromcsv` | `xlwt` |
+| `projects.synfind venn` | `matplotlib_venn` |
+| `variation.delly mitocompile` | `pyliftover` via `formats.vcf` |
+
+`utils.aws ip --help` printed usage on standard output and exited 1
+with empty standard error. Read the text before interpreting the status.
+This check did not test service access.
+
 See [Links and standard input](#links-and-standard-input) before
 requesting help for `apps.softlink cp` or `size`, and
 [Directories and shared prefixes](#directories-and-shared-prefixes)
 for `apps.phylo` configuration writes.
 
 For the 18 formatting failures, consult the matching
-[1.6.10 source](https://github.com/tanghaibao/jcvi/tree/v1.6.10/src/jcvi)
+[1.6.12 source](https://github.com/tanghaibao/jcvi/tree/v1.6.12/src/jcvi)
 and tested examples. Check real output separately. For example,
 `formats.blast summary --help` failed, yet the action with `--tabular`
 reported counts for valid 12-column data. It rejected a two-column row
@@ -811,7 +978,7 @@ TAFFISH packaging: `Apache-2.0`.
 
 Upstream license information: BSD-2-Clause.
 
-TAFFISH packaging and original helpers: Apache-2.0. Actual upstream 1.6.10 LICENSE
+TAFFISH packaging and original helpers: Apache-2.0. Actual upstream 1.6.12 LICENSE
 is BSD-2-Clause; upstream pyproject metadata says BSD-3-Clause. The actual text
 is preserved in [the source-tree notice](docker/licenses/jcvi-BSD-2-Clause.txt)
 alongside the unmodified upstream graphics test, and in the image; the metadata

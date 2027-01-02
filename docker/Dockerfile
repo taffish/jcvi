@@ -1,10 +1,10 @@
 FROM python:3.12-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254 AS builder
 
-ARG JCVI_VERSION=1.6.10
-ARG JCVI_COMMIT=e6499ad349735d3ed600f4e35d600ef30dbea9e0
-ARG JCVI_SDIST_URL=https://files.pythonhosted.org/packages/7a/37/60d0d95f90b02876bdf81260603cc7d1f88928eef5e63c296b6b691c3fcf/jcvi-1.6.10.tar.gz
-ARG JCVI_SDIST_SHA256=52e68264a823c171d81da56fa11d47e0b0fbdbc4061665c4d13f87b600fc8e3c
-ARG JCVI_CITATION_URL=https://raw.githubusercontent.com/tanghaibao/jcvi/v1.6.10/CITATION.cff
+ARG JCVI_VERSION=1.6.12
+ARG JCVI_COMMIT=4379b481e62e70efbf8aa14853b247d5b79d0cef
+ARG JCVI_SDIST_URL=https://files.pythonhosted.org/packages/7e/63/61cdb0eceb7290ef870b57f8b6bfb763832f7920f0e934d53417bb8feb5d/jcvi-1.6.12.tar.gz
+ARG JCVI_SDIST_SHA256=6c97f9685cef79c0041160587d1581624efcef72547f5752d1765bc8bafea28d
+ARG JCVI_CITATION_URL=https://raw.githubusercontent.com/tanghaibao/jcvi/v1.6.12/CITATION.cff
 ARG JCVI_CITATION_SHA256=7ff1e34cc92b86ba4e941203969900db962f252cb32e338a40a51f75c3071568
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -48,7 +48,7 @@ RUN --mount=type=cache,target=/root/.cache/pip set -eux; \
     tar -xzf jcvi.tar.gz -C /tmp/jcvi-src --strip-components=1; \
     python -m venv --copies /opt/jcvi/venv; \
     /opt/jcvi/venv/bin/python -m pip install --root-user-action=ignore --report /tmp/jcvi-install-report.json ./jcvi.tar.gz; \
-    /opt/jcvi/venv/bin/python -c 'import importlib.metadata as md; assert md.version("jcvi") == "1.6.10"'; \
+    /opt/jcvi/venv/bin/python -c 'import importlib.metadata as md; assert md.version("jcvi") == "1.6.12"'; \
     mkdir -p \
         /opt/jcvi/share/doc/jcvi \
         /opt/jcvi/share/licenses/jcvi \
@@ -212,4 +212,4 @@ WORKDIR /work
 # This does not change the process UID, grant permissions or supply credentials.
 ENV LOGNAME=taffish USER=taffish
 ENV TAFFISH_ENV=TAFFISH
-ENV TAFFISH_NAME=jcvi TAFFISH_VERSION=1.6.10 TAFFISH_RELEASE=1
+ENV TAFFISH_NAME=jcvi TAFFISH_VERSION=1.6.12 TAFFISH_RELEASE=1
